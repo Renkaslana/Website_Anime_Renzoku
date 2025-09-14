@@ -1,0 +1,309 @@
+doctype html
+html(lang="id" class="scroll-smooth")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport" content="width=device-width, initial-scale=1.0")
+    title= title || "Renzoku - Streaming Anime Subtitle Indonesia"
+    meta(name="description" content=description || "Nonton anime subtitle Indonesia terlengkap dan terbaru")
+    meta(name="keywords" content="anime, streaming, subtitle indonesia, nonton anime, anime sub indo")
+    link(rel="icon" href="/images/favicon.svg" type="image/svg+xml")
+    
+    meta(property="og:title" content=title)
+    meta(property="og:description" content=description)
+    meta(property="og:type" content="website")
+    meta(property="og:site_name" content="Renzoku")
+    
+    meta(name="twitter:card" content="summary_large_image")
+    meta(name="twitter:title" content=title)
+    meta(name="twitter:description" content=description)
+    
+    link(rel="stylesheet" href="https://cdn.plyr.io/3.7.8/plyr.css")
+    script(src="https://cdn.plyr.io/3.7.8/plyr.polyfilled.js")
+    
+    script(src="https://cdn.tailwindcss.com/3.4.17")
+    script.
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              primary: {
+                50: '#f5f3ff',
+                100: '#ede9fe',
+                200: '#ddd6fe',
+                300: '#c4b5fd',
+                400: '#a78bfa',
+                500: '#8b5cf6',
+                600: '#7c3aed',
+                700: '#6d28d9',
+                800: '#5b21b6',
+                900: '#4c1d95'
+              }
+            },
+            fontFamily: {
+              'sans': ['Inter', 'system-ui', 'sans-serif']
+            }
+          }
+        }
+      }
+    
+    style.
+      @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+      
+      .anime-card {
+        transition: all 0.3s ease;
+      }
+      
+      .anime-card:hover {
+        transform: translateY(-4px);
+      }
+      
+      .video-player {
+        aspect-ratio: 16/9;
+        background: #000;
+      }
+      
+      /* Dark mode toggle styles */
+      .toggle-checkbox {
+        right: 0;
+        z-index: 10;
+        border-color: #D1D5DB;
+        transform: translateX(0);
+      }
+      
+      .toggle-checkbox:checked {
+        transform: translateX(100%);
+        border-color: #68D391;
+      }
+      
+      .toggle-checkbox:checked + .toggle-label {
+        background-color: #68D391;
+      }
+      
+      .search-suggestions {
+        max-height: 300px;
+        overflow-y: auto;
+      }
+      
+      .ad-slot {
+        min-height: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      
+      /* Responsive adjustments */
+      @media (max-width: 640px) {
+        .container {
+          padding-left: 1rem;
+          padding-right: 1rem;
+        }
+      }
+
+  body(class="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 font-sans transition-colors duration-300")
+    header(class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700 sticky top-0 z-50 rounded-b-lg justify-between transition-colors duration-300")
+      nav(class="container mx-auto px-4 sm:px-6 md:px-8 py-4")
+        div(class="flex flex-wrap items-center justify-between")
+          a(href="/" class="flex items-center")
+            img(src="/images/logo.svg" alt="Renzoku" class="h-8 w-auto")
+            span(class="text-xl font-bold text-primary-600 dark:text-primary-400") Renzoku
+          
+          div(class="hidden md:flex items-center space-x-4 lg:space-x-6")
+            a(href="/" class=`text-gray-600 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors ${currentPage === 'home' ? 'text-primary-600 dark:text-primary-400 font-medium' : ''}`) Home
+            a(href="/ongoing" class=`text-gray-600 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors ${currentPage === 'ongoing' ? 'text-primary-600 dark:text-primary-400 font-medium' : ''}`) Ongoing
+            a(href="/complete" class=`text-gray-600 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors ${currentPage === 'complete' ? 'text-primary-600 dark:text-primary-400 font-medium' : ''}`) Complete
+            a(href="/genres" class=`text-gray-600 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors ${currentPage === 'genres' ? 'text-primary-600 dark:text-primary-400 font-medium' : ''}`) Genre
+            a(href="/movies" class=`text-gray-600 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors ${currentPage === 'movies' ? 'text-primary-600 dark:text-primary-400 font-medium' : ''}`) Movie
+          
+          button(id="mobileMenuButton" class="md:hidden flex items-center p-2 rounded-md text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none")
+            svg(class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor")
+              path(stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16")
+          
+          div(class="flex-1 max-w-md mx-2 sm:mx-4 md:mx-6 relative order-last md:order-none w-full md:w-auto mt-4 md:mt-0")
+            form(action="/search" method="GET" class="relative")
+              input(
+                type="text" 
+                name="q" 
+                placeholder="Cari anime..." 
+                value=keyword || ""
+                class="w-full px-4 py-2 pl-10 pr-4 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors duration-200"
+                autocomplete="off"
+                id="searchInput"
+              )
+              button(type="submit" class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-gray-500")
+                svg(class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24")
+                  path(stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z")
+            
+            div(id="searchSuggestions" class="absolute top-full left-0 right-0 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg mt-1 hidden search-suggestions z-50")
+        
+        div(id="mobileMenu" class="hidden md:hidden w-full mt-4 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 transition-all duration-300")
+          div(class="flex flex-col p-4 space-y-3")
+            a(href="/" class=`block px-4 py-2 rounded-md text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-primary-600 dark:hover:text-primary-400 transition-colors ${currentPage === 'home' ? 'bg-gray-100 dark:bg-gray-700 text-primary-600 dark:text-primary-400 font-medium' : ''}`) Home
+            a(href="/ongoing" class=`block px-4 py-2 rounded-md text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-primary-600 dark:hover:text-primary-400 transition-colors ${currentPage === 'ongoing' ? 'bg-gray-100 dark:bg-gray-700 text-primary-600 dark:text-primary-400 font-medium' : ''}`) Ongoing
+            a(href="/complete" class=`block px-4 py-2 rounded-md text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-primary-600 dark:hover:text-primary-400 transition-colors ${currentPage === 'complete' ? 'bg-gray-100 dark:bg-gray-700 text-primary-600 dark:text-primary-400 font-medium' : ''}`) Complete
+            a(href="/genres" class=`block px-4 py-2 rounded-md text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-primary-600 dark:hover:text-primary-400 transition-colors ${currentPage === 'genres' ? 'bg-gray-100 dark:bg-gray-700 text-primary-600 dark:text-primary-400 font-medium' : ''}`) Genre
+            a(href="/movies" class=`block px-4 py-2 rounded-md text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-primary-600 dark:hover:text-primary-400 transition-colors ${currentPage === 'movies' ? 'bg-gray-100 dark:bg-gray-700 text-primary-600 dark:text-primary-400 font-medium' : ''}`) Movie
+          
+          div(class="flex items-center space-x-2")
+            // Dark mode toggle
+            div(class="relative inline-block w-8 sm:w-10 mr-1 sm:mr-2 align-middle select-none transition duration-200 ease-in")
+              input(type="checkbox" name="toggle" id="darkModeToggle" class="toggle-checkbox absolute block w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-white border-4 border-gray-300 appearance-none cursor-pointer transition-transform duration-200 ease-in-out")
+              label(for="darkModeToggle" class="toggle-label block overflow-hidden h-5 sm:h-6 rounded-full bg-gray-300 dark:bg-gray-600 cursor-pointer")
+            span(class="text-gray-600 dark:text-gray-300 text-xs sm:text-sm hidden sm:inline") Dark Mode
+            
+            button(id="mobileMenuBtn" class="md:hidden p-2 text-gray-600 dark:text-gray-300")
+              svg(class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24")
+                path(stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16")
+        
+        div(id="mobileMenu" class="md:hidden hidden mt-4 pb-4 border-t border-gray-200 dark:border-gray-700")
+          div(class="flex flex-col space-y-3 pt-4")
+            a(href="/" class=`text-gray-600 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors ${currentPage === 'home' ? 'text-primary-600 dark:text-primary-400 font-medium' : ''}`) Beranda
+            a(href="/ongoing" class=`text-gray-600 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors ${currentPage === 'ongoing' ? 'text-primary-600 dark:text-primary-400 font-medium' : ''}`) Ongoing
+            a(href="/complete" class=`text-gray-600 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors ${currentPage === 'complete' ? 'text-primary-600 dark:text-primary-400 font-medium' : ''}`) Complete
+            a(href="/genres" class=`text-gray-600 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors ${currentPage === 'genres' ? 'text-primary-600 dark:text-primary-400 font-medium' : ''}`) Genre
+            a(href="/movies" class=`text-gray-600 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors ${currentPage === 'movies' ? 'text-primary-600 dark:text-primary-400 font-medium' : ''}`) Movies
+
+    if adSlots && adSlots.header && adSlots.header.length > 0
+      div(class="container mx-auto px-4 py-2")
+        each ad in adSlots.header
+          div(class="ad-slot bg-gray-100 rounded-lg")!= ad.content
+
+    main(class="min-h-screen")
+      block content
+
+    footer(class="bg-gray-900 dark:bg-gray-950 text-white mt-8 sm:mt-12 transition-colors duration-300")
+      div(class="container mx-auto px-4 sm:px-6 py-6 sm:py-8")
+        div(class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8")
+          div(class="col-span-1 md:col-span-2")
+            div(class="flex items-center space-x-2 mb-3 sm:mb-4")
+              img(src="/images/logo-white.svg" alt="Renzoku" class="h-6 sm:h-8 w-auto")
+              span(class="text-lg sm:text-xl font-bold") Renzoku
+            p(class="text-sm sm:text-base text-gray-400 mb-3 sm:mb-4") Platform streaming anime subtitle Indonesia terlengkap dan terbaru. Nikmati ribuan anime berkualitas tinggi dengan subtitle Indonesia.
+            div(class="flex space-x-4")
+              a(href="https://www.facebook.com/profile.php?id=61555138500060" target="_blank" rel="noopener noreferrer" class="text-gray-400 hover:text-white transition-colors")
+                svg(class="w-4 h-4 sm:w-5 sm:h-5" fill="currentColor" viewBox="0 0 24 24")
+                  path(d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z")
+              a(href="https://github.com/Renkaslana" target="_blank" rel="noopener noreferrer" class="text-gray-400 hover:text-white transition-colors")
+                svg(class="w-4 h-4 sm:w-5 sm:h-5" fill="currentColor" viewBox="0 0 24 24")
+                  path(d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z")
+
+    if showCookieConsent
+      div(id="cookieConsent" class="fixed bottom-4 left-4 right-4 md:left-auto md:right-4 md:max-w-sm bg-white border border-gray-200 rounded-lg shadow-lg p-4 z-50")
+        div(class="flex items-start space-x-3")
+          div(class="flex-shrink-0")
+            svg(class="w-5 h-5 text-primary-600 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24")
+              path(stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z")
+          div(class="flex-1")
+            p(class="text-sm text-gray-600 mb-3") Website ini menggunakan cookie untuk meningkatkan pengalaman browsing Anda.
+            div(class="flex space-x-2")
+              button(id="acceptCookies" class="px-3 py-1 bg-primary-600 text-white text-sm rounded hover:bg-primary-700 transition-colors") Terima
+              button(id="declineCookies" class="px-3 py-1 bg-gray-200 text-gray-700 text-sm rounded hover:bg-gray-300 transition-colors") Tolak
+
+    script.
+      // Dark mode toggle
+      const darkModeToggle = document.getElementById('darkModeToggle');
+      const html = document.documentElement;
+      
+      // Check for saved theme preference or use system preference
+      const savedTheme = localStorage.getItem('theme');
+      const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      
+      // Apply the right theme
+      if (savedTheme === 'dark' || (!savedTheme && systemPrefersDark)) {
+        html.classList.add('dark');
+        if (darkModeToggle) darkModeToggle.checked = true;
+      }
+      
+      // Toggle theme when the switch is clicked
+      if (darkModeToggle) {
+        darkModeToggle.addEventListener('change', function() {
+          if (this.checked) {
+            html.classList.add('dark');
+            localStorage.setItem('theme', 'dark');
+          } else {
+            html.classList.remove('dark');
+            localStorage.setItem('theme', 'light');
+          }
+        });
+      }
+
+      // Mobile menu toggle
+      const mobileMenuButton = document.getElementById('mobileMenuButton');
+      const mobileMenu = document.getElementById('mobileMenu');
+      
+      if (mobileMenuButton && mobileMenu) {
+        mobileMenuButton.addEventListener('click', function() {
+          mobileMenu.classList.toggle('hidden');
+        });
+        
+        // Close mobile menu when clicking outside
+        document.addEventListener('click', function(event) {
+          if (!mobileMenuButton.contains(event.target) && !mobileMenu.contains(event.target)) {
+            mobileMenu.classList.add('hidden');
+          }
+        });
+      }
+      
+      // Removed duplicate mobile menu code
+
+      const searchInput = document.getElementById('searchInput');
+      const searchSuggestions = document.getElementById('searchSuggestions');
+      let searchTimeout;
+
+      searchInput?.addEventListener('input', function() {
+        const query = this.value.trim();
+        
+        clearTimeout(searchTimeout);
+        
+        if (query.length < 2) {
+          searchSuggestions.classList.add('hidden');
+          return;
+        }
+        
+        searchTimeout = setTimeout(() => {
+          fetch(`/api/search/suggestions?q=${encodeURIComponent(query)}`)
+            .then(response => response.json())
+            .then(data => {
+              if (data.suggestions && data.suggestions.length > 0) {
+                searchSuggestions.innerHTML = data.suggestions.map(anime => 
+                  `<a href="/anime/${anime.slug}" class="flex items-center space-x-3 p-3 hover:bg-gray-50 border-b border-gray-100 last:border-b-0">
+                    <img src="${anime.poster}" alt="${anime.title}" class="w-10 h-14 object-cover rounded" onerror="this.onerror=null;this.src='https://placehold.co/400x560?text=No+Image';">
+                    <span class="text-sm font-medium text-gray-900">${anime.title}</span>
+                  </a>`
+                ).join('');
+                searchSuggestions.classList.remove('hidden');
+              } else {
+                searchSuggestions.classList.add('hidden');
+              }
+            })
+            .catch(() => {
+              searchSuggestions.classList.add('hidden');
+            });
+        }, 300);
+      });
+
+      document.addEventListener('click', function(e) {
+        if (!searchInput?.contains(e.target) && !searchSuggestions?.contains(e.target)) {
+          searchSuggestions?.classList.add('hidden');
+        }
+      });
+
+      document.getElementById('acceptCookies')?.addEventListener('click', function() {
+        fetch('/cookie-consent', { method: 'POST' })
+          .then(() => {
+            document.getElementById('cookieConsent').style.display = 'none';
+          });
+      });
+
+      document.getElementById('declineCookies')?.addEventListener('click', function() {
+        document.getElementById('cookieConsent').style.display = 'none';
+      });
+
+    script(src="https://cdn.plyr.io/3.7.8/plyr.polyfilled.js")
+    
+    if adsenseEnabled
+      script(async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-xxxxxxxxxx" crossorigin="anonymous")
+      script.
+        (adsbygoogle = window.adsbygoogle || []).push({});
+
+  block scripts

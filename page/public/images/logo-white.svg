@@ -1,0 +1,8 @@
+<svg width="200" height="200" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <!-- Letter R stylized as Japanese character (white version) -->
+  <path d="M60 50 L60 150 L80 150 L80 110 L100 110 L120 150 L140 150 L115 105 C130 95 135 80 135 70 C135 55 125 50 110 50 Z M80 70 L110 70 C115 70 115 75 115 80 C115 85 115 90 110 90 L80 90 Z" fill="white" />
+  
+  <!-- Decorative Elements -->
+  <path d="M45 40 L155 40" stroke="white" stroke-width="4" stroke-linecap="round" opacity="0.3" />
+  <path d="M45 160 L155 160" stroke="white" stroke-width="4" stroke-linecap="round" opacity="0.3" />
+</svg>
